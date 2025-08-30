@@ -1,88 +1,98 @@
-﻿namespace atividade_portifolio
+﻿using System;
+using System.Collections.Generic;
+using System.Reflection.Metadata.Ecma335;
+
+namespace atividade_portifolio
 {
     internal class Program
     {
         static void Main(string[] args)
         {
-            int opcao;
-            double total = 0;
+            Console.WriteLine("===Sistema de Cadastro de Produtos===");
 
-            Dictionary<string,(double preco, int quantidade)> bebidas = new Dictionary<string, (double, int)>()
+            Dictionary<string, double> produtos = new Dictionary<string, double>();
+            string opcaoCadastro;
 
+
+            do
             {
-                {"Coca-Cola", (5.00, 0)},
-                {"Café", (4.50, 0)},
-                {"Suco", (6.00, 0)},
-                {"Água Mineral", (3.00, 0)},
-                {"Chá Gelado", (4.00, 0) }
-            };
+                Console.Write("Digite o nome do produto: ");
+                string nomeProduto = Console.ReadLine();
+                double precoProduto;
 
-            do {
-                Console.WriteLine("\n-----Menu de Bebidas-------");
-                Console.WriteLine("1 - Coca-Cola     (R$ 5,00)");
-                Console.WriteLine("2 - Café          (R$ 4,50)");
-                Console.WriteLine("3 - Suco          (R$6,00)");
-                Console.WriteLine("4 - Água Mineral  (R$3,00)");
-                Console.WriteLine("5 - Chá Gelado    (R$4,00)");
-                Console.WriteLine("0 - Finalizar Pedido");
-                Console.WriteLine("Escolha uma opção: ");
+                while (true)
+                {
+                    Console.Write("Digite o preço do produto: R$ ");
+                    bool precoValido = double.TryParse(Console.ReadLine(), out precoProduto);
+                    if (precoValido && precoProduto > 0)
+                        break;
+                    Console.WriteLine("Preço inválido. Tente novamente.");
+                }
 
-                bool valido = int.TryParse(Console.ReadLine(), out opcao);
+                produtos[nomeProduto] = precoProduto;
+                Console.WriteLine("Deseja cadstrar outro produto? (S/N)");
+                opcaoCadastro = Console.ReadLine().ToUpper();
 
-                if (!valido)
+            } while (opcaoCadastro == "S");
+
+            Dictionary<string, int> pedido = new Dictionary<string, int>();
+            int opcao;
+
+
+            do
+            {
+                Console.WriteLine("\n--------Menu de produtos--------");
+                int i = 1;
+                List<string> produtoNomes = new List<string>();
+                foreach (var produto in produtos)
+                {
+                    Console.WriteLine($"{i}. {produto.Key} - R$ {produto.Value:F2}");
+                    produtoNomes.Add(produto.Key);
+                    i++;
+                }
+                Console.WriteLine("0. Finalizar pedido");
+                Console.WriteLine("Selecione o número do produto que deseja adicionar ao pedido: ");
+
+                bool opcaoValida = int.TryParse(Console.ReadLine(), out opcao);
+                if (!opcaoValida || opcao < 0 || opcao > produtos.Count)
                 {
                     Console.WriteLine("Opção inválida. Tente novamente.");
                     continue;
                 }
 
-                switch (
-                    opcao)
-                {
-                    case 1:
-                        bebidas["Coca-Cola"] = (bebidas["Coca-Cola"].preco, bebidas["Coca-Cola"].quantidade + 1);
-                        total += bebidas["Coca-Cola"].preco;
-                        Console.WriteLine("\nCoca-Cola adicionada ao pedido.");
-                        break;
-                    case 2:
-                        bebidas["Café"] = (bebidas["Café"].preco, bebidas["Café"].quantidade + 1);
-                        total += bebidas["Café"].preco;
-                        Console.WriteLine("\nCafé adicionado ao pedido.");
-                        break;
-                    case 3:
-                        bebidas["Suco"] = (bebidas["Suco"].preco, bebidas["Suco"].quantidade + 1);
-                        total += bebidas["Suco"].preco;
-                        Console.WriteLine("\nSuco adicionado ao pedido.");
-                        break;
-                    case 4:
-                        bebidas["Água Mineral"] = (bebidas["Água Mineral"].preco, bebidas["Água Mineral"].quantidade + 1);
-                        total += bebidas["Água Mineral"].preco;
-                        Console.WriteLine("\nÁgua Mineral adicionada ao pedido.");
-                        break;
-                    case 5:
-                        bebidas["Chá Gelado"] = (bebidas["Chá Gelado"].preco, bebidas["Chá Gelado"].quantidade + 1);
-                        total += bebidas["Chá Gelado"].preco;
-                        Console.WriteLine("\nChá Gelado adicionado ao pedido.");
-                        break;
-                    case 0:
-                        Console.WriteLine("\nFinalizando pedido...");
-                        break;
-                    default:
-                        Console.WriteLine("\nOpção inválida. Tente novamente.");
-                        break;
-                }
-                } while (opcao != 0);
+                if (opcao == 0)
+                    break;
 
-            Console.WriteLine("\n------Resumo do Pedido--------");
-            foreach (var bebida in bebidas)
-            {
-                if (bebida.Value.quantidade > 0)
+                string produtoSelecionado = produtoNomes[opcao - 1];
+                int quantidade;
+                while (true)
                 {
-                    Console.WriteLine($"{bebida.Key}: {bebida.Value.quantidade} x R$ {bebida.Value.preco} = R$ {bebida.Value.preco * bebida.Value.quantidade}");
+                    Console.WriteLine($"Digite a quantidade de {produtoSelecionado} que deseja adicionar ao pedido: ");
+                    bool quantidadeValida = int.TryParse(Console.ReadLine(), out quantidade);
+                    if (quantidadeValida && quantidade > 0)
+                        break;
+                    Console.WriteLine("Quantidade inválida. Tente novamente.");
                 }
+
+                if (pedido.ContainsKey(produtoSelecionado))
+                    pedido[produtoSelecionado] += quantidade;
+                else
+                    pedido[produtoSelecionado] = quantidade;
+
+                Console.WriteLine($"{quantidade} unidade(s) de {produtoSelecionado} adicionada(s) ao pedido.");
+            } while (true);
+
+            Console.WriteLine("\n--------Resumo do Pedido--------");
+            double totalPedido = 0;
+            foreach (var item in pedido)
+            {
+                double subtotal = produtos[item.Key] * item.Value;
+                Console.WriteLine($"{item.Key} - Quantidade: {item.Value} - Preço Unitário: R$ {produtos[item.Key]:F2} - Subtotal: R$ {subtotal:F2}");
+                totalPedido += subtotal;
             }
 
-            Console.WriteLine($"\nTotal a pagar: R$ {total}");
-            Console.WriteLine("\nObrigado pelo pedido! Volte sempre.");
+            Console.WriteLine($"Total do Pedido: R$ {totalPedido:F2}");
+            Console.WriteLine("Obrigado pelo pedido! Volte sempre!");
 
         }
     }
